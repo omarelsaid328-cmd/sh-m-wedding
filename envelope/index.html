@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#421216">
+<title>الظروف — شيكا &amp; م</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@300;400;600;700&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-burgundy:#421216;
+  --bg-burgundy-dark:#2a0a0d;
+  --olive-green:#585b35;
+  --olive-light:#6d7044;
+  --gold:#d4af37;
+  --gold-light:#f3e5ab;
+  --cream:#f7f1e5;
+  --cream-dark:#e8dec8;
+  --text-dark:#3a1518;
+  --hair:rgba(212,175,55,.34);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background-color:var(--bg-burgundy);
+  background-image:
+    radial-gradient(circle at 50% -10%, rgba(212,175,55,.10) 0%, transparent 55%),
+    radial-gradient(circle at 50% 120%, rgba(0,0,0,.55) 0%, transparent 60%),
+    repeating-linear-gradient(45deg, rgba(0,0,0,.05) 0px, rgba(0,0,0,.05) 2px, transparent 2px, transparent 6px);
+  color:var(--cream);
+  font-family:'Cairo',sans-serif;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+}
+.wrap{max-width:480px;margin:0 auto;padding:22px 18px 108px}
+
+/* ---------- header ---------- */
+header{text-align:center;padding:4px 0 18px}
+.monogram{font-family:'Cinzel',serif;font-size:1.15rem;letter-spacing:.34em;color:var(--gold-light);opacity:.92}
+.names{font-family:'Aref Ruqaa',serif;font-size:1.75rem;color:var(--cream);margin-top:2px;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.names .amp{color:var(--gold);font-size:1.1rem;padding:0 4px}
+.date{font-family:'Amiri',serif;font-size:.9rem;letter-spacing:.28em;color:var(--cream-dark);opacity:.8;margin-top:6px}
+.orn{margin-top:14px;color:var(--gold);opacity:.5;font-size:.72rem;letter-spacing:.18em}
+.preview-chip{display:block;margin:0 auto 2px;width:max-content;font-size:.66rem;letter-spacing:.16em;color:var(--gold-light);opacity:.55;border:1px solid var(--hair);border-radius:20px;padding:3px 12px}
+
+/* ---------- stages ---------- */
+.stage{display:none}
+.stage.on{display:block;animation:stageIn .65s cubic-bezier(.2,.7,.3,1) both}
+@keyframes stageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.stitle{font-family:'Aref Ruqaa',serif;font-size:1.5rem;color:var(--gold-light);text-align:center;line-height:1.5;margin-bottom:10px}
+.lead{font-size:.94rem;line-height:2;color:var(--cream-dark);text-align:center;max-width:33ch;margin:0 auto 20px}
+.lead b{color:var(--cream);font-weight:600}
+.tiny{font-size:.76rem;color:var(--cream-dark);opacity:.6;text-align:center;margin-top:14px;line-height:1.9}
+
+/* ---------- form ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.8rem;color:var(--gold-light);opacity:.85;margin-bottom:7px;letter-spacing:.02em}
+.field input,.field textarea{
+  width:100%;background:#fffdf8;color:var(--text-dark);border:1px solid var(--hair);
+  border-radius:8px;padding:13px 14px;font-family:'Cairo',sans-serif;font-size:1rem;line-height:1.6;
+  outline:none;transition:border-color .25s,box-shadow .25s;
+}
+.field textarea{resize:none;font-family:'Amiri',serif;font-size:1.15rem;line-height:1.8;min-height:92px}
+.field input:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.16)}
+.field input::placeholder,.field textarea::placeholder{color:#a89a86;font-family:'Cairo',sans-serif;font-size:.92rem}
+.count{text-align:right;font-size:.72rem;color:var(--cream-dark);opacity:.5;margin-top:5px;font-family:'Cairo',sans-serif}
+
+.btn{
+  display:block;width:100%;border:none;border-radius:8px;padding:14px;cursor:pointer;
+  font-family:'Cairo',sans-serif;font-size:1rem;font-weight:600;letter-spacing:.01em;
+  transition:transform .18s,box-shadow .25s,opacity .25s;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{
+  background:linear-gradient(180deg,#e2c258 0%,#cfa634 55%,#b98e24 100%);
+  color:#2a0a0d;box-shadow:0 8px 22px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn.ghost{background:transparent;color:var(--gold-light);border:1px solid var(--hair);font-weight:400;font-size:.9rem;padding:11px}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* ---------- envelope (shared) ---------- */
+.envelope-wrapper{position:relative;width:260px;height:172px;margin:6px auto 20px;perspective:1000px}
+.envelope-flap{
+  position:absolute;top:0;left:0;width:0;height:0;
+  border-left:130px solid transparent;border-right:130px solid transparent;border-top:96px solid var(--olive-light);
+  transform-origin:top;transition:transform 1.05s cubic-bezier(.4,0,.2,1);z-index:4;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.3));
+}
+.envelope-wrapper.open .envelope-flap{transform:rotateX(180deg);z-index:1}
+.envelope-pocket{
+  position:absolute;bottom:0;left:0;width:0;height:0;
+  border-left:130px solid #4d502e;border-right:130px solid #4d502e;
+  border-bottom:88px solid #5e6139;border-top:83px solid transparent;border-radius:0 0 6px 6px;z-index:3;
+}
+.envelope-card-preview{
+  position:absolute;top:12px;left:16px;right:16px;height:138px;background:var(--cream);border-radius:4px;z-index:2;
+  display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;
+  color:var(--text-dark);font-family:'Amiri',serif;font-size:1.02rem;line-height:1.75;
+  box-shadow:0 2px 8px rgba(0,0,0,.22);
+  transition:transform 1.05s cubic-bezier(.4,0,.2,1) .12s;
+}
+.envelope-wrapper.open .envelope-card-preview{transform:translateY(-62px)}
+.wax-seal{
+  position:absolute;top:86px;left:50%;transform:translate(-50%,-50%) scale(1);width:48px;height:48px;
+  background:radial-gradient(circle,#f5e6d3 0%,#c8a28e 65%,#8f5d52 100%);
+  border-radius:50%;z-index:5;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 5px 14px rgba(0,0,0,.45), inset 0 0 8px rgba(255,255,255,.6);
+  border:2px solid rgba(255,255,255,.4);
+  font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.08em;color:#6e2631;
+  opacity:0;transform:translate(-50%,-50%) scale(.4);
+  transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.4,.4,1);
+}
+.envelope-wrapper.sealed .wax-seal{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.env-name{
+  position:absolute;bottom:15px;left:0;right:0;z-index:6;text-align:center;
+  font-family:'Amiri',serif;font-style:italic;font-size:1.06rem;color:var(--cream);text-shadow:0 1px 6px rgba(0,0,0,.5);
+  opacity:0;transition:opacity .6s ease .55s;pointer-events:none;
+}
+.envelope-wrapper.sealed .env-name{opacity:1}
+
+/* ---------- counter ---------- */
+.counter{text-align:center;margin:6px 0 20px}
+.counter .num{font-family:'Aref Ruqaa',serif;font-size:2.5rem;color:var(--gold);line-height:1.1;display:block}
+.counter small{display:block;font-size:.82rem;color:var(--cream-dark);opacity:.72;margin-top:4px}
+.confirm-line{text-align:center;font-family:'Aref Ruqaa',serif;font-size:1.15rem;color:var(--cream);margin-bottom:6px}
+.confirm-sub{text-align:center;font-size:.9rem;line-height:1.95;color:var(--cream-dark);max-width:30ch;margin:0 auto 22px}
+
+/* ---------- mini envelopes grid ---------- */
+.mini{display:grid;grid-template-columns:repeat(3,1fr);column-gap:10px;row-gap:30px;margin:4px 0 24px;padding-top:26px}
+.mini .m{
+  position:relative;height:58px;border-radius:4px;background:linear-gradient(180deg,#f2e9d6,#ddd0b6);
+  box-shadow:0 3px 9px rgba(0,0,0,.32);
+}
+.mini .m .f{
+  position:absolute;top:0;left:0;right:0;height:48%;z-index:2;
+  background:linear-gradient(180deg,var(--olive-light),#5c5f37);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top;
+  transition:transform .8s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 2px 5px rgba(0,0,0,.25);
+}
+.mini .m.open .f{transform:scaleY(-1)}
+.mini .m .seal{
+  position:absolute;left:50%;top:45%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;
+  background:radial-gradient(circle,#f3e5ab,#c8a28e);z-index:3;transition:opacity .35s;
+  box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.mini .m.open .seal{opacity:0}
+.mini .m .glow{position:absolute;inset:0;border-radius:4px;background:radial-gradient(circle at 50% 65%,rgba(243,229,171,.9),rgba(243,229,171,0) 70%);opacity:0;transition:opacity .8s}
+.mini .m.open .glow{opacity:1}
+.mini .m .who{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:.63rem;color:#4a3a20;font-family:'Cairo',sans-serif;opacity:.85;z-index:1}
+
+/* ---------- wall ---------- */
+.wall{columns:2;column-gap:10px;margin:6px 0 8px}
+.wcard{
+  break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 10px;
+  background:#fffdf8;border:1px solid rgba(212,175,55,.45);border-radius:9px;padding:11px 12px 12px;
+  box-shadow:0 4px 14px rgba(0,0,0,.22);
+}
+.wcard.anim{animation:wIn .8s cubic-bezier(.2,.7,.3,1) both}
+@keyframes wIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wcard .nm{font-family:'Aref Ruqaa',serif;font-size:.95rem;color:#7d5c12;line-height:1.5;display:flex;align-items:center;gap:5px}
+.wcard .nm .dot{width:4px;height:4px;border-radius:50%;background:var(--olive-green);opacity:.6;flex:none}
+.wcard .wd{font-family:'Amiri',serif;font-size:1rem;color:var(--text-dark);line-height:1.8;margin-top:5px}
+.wcard.mine{border-color:var(--gold);box-shadow:0 0 0 1px rgba(212,175,55,.5),0 6px 18px rgba(0,0,0,.3)}
+.wcard.mine .nm{color:var(--bg-burgundy)}
+.wcard.mine .nm::after{content:"انت";font-family:'Cairo',sans-serif;font-size:.6rem;background:rgba(212,175,55,.22);color:#7d5c12;border-radius:10px;padding:1px 6px;margin-right:2px}
+
+/* ---------- stage 3 extras ---------- */
+.poem{font-family:'Amiri',serif;font-size:1.12rem;line-height:2;text-align:center;color:var(--gold-light);opacity:.9;margin:26px auto 6px;max-width:26ch}
+.poem-orn{text-align:center;color:var(--gold);opacity:.45;font-size:.7rem;letter-spacing:.2em;margin-bottom:6px}
+
+/* ---------- stage 4 ---------- */
+.sec-h{font-family:'Aref Ruqaa',serif;font-size:1.05rem;color:var(--gold-light);margin:26px 0 12px;display:flex;align-items:center;gap:9px}
+.sec-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hair),transparent)}
+.photos{display:flex;gap:9px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.photos::-webkit-scrollbar{display:none}
+.ph{flex:0 0 110px;height:148px;border:1px dashed rgba(212,175,55,.5);border-radius:8px;background:rgba(247,241,229,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--cream-dark);opacity:.65}
+.ph svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.4;opacity:.75}
+.ph span{font-size:.72rem}
+.door{margin-top:8px;background:linear-gradient(180deg,rgba(247,241,229,.07),rgba(247,241,229,.03));border:1px solid var(--hair);border-radius:12px;padding:20px 16px 18px;text-align:center}
+.lock{width:40px;height:40px;margin:0 auto 12px;border-radius:50%;border:1px solid var(--hair);display:flex;align-items:center;justify-content:center}
+.lock svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:1.5}
+.door-kicker{font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.24em;color:var(--gold);opacity:.9}
+.door-year{font-family:'Aref Ruqaa',serif;font-size:1.45rem;color:var(--cream);margin:6px 0 10px}
+.door-q{font-family:'Amiri',serif;font-size:1.12rem;line-height:1.95;color:var(--cream-dark);max-width:26ch;margin:0 auto 16px}
+.door textarea{width:100%;min-height:78px;resize:none;border-radius:8px;border:1px solid var(--hair);background:#fffdf8;color:var(--text-dark);font-family:'Amiri',serif;font-size:1.05rem;line-height:1.8;padding:12px;outline:none;margin-bottom:10px}
+.door textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.16)}
+.door-when{font-size:.76rem;color:var(--cream-dark);opacity:.6;margin-top:12px;line-height:1.9}
+.door-when b{color:var(--gold-light);font-weight:600}
+.locked-msg{font-family:'Aref Ruqaa',serif;font-size:1.1rem;color:var(--gold-light);line-height:1.8;margin-bottom:8px}
+.locked-sub{font-size:.85rem;color:var(--cream-dark);opacity:.8;line-height:1.9}
+
+body.static *{transition:none!important;animation:none!important}
+footer{text-align:center;margin-top:34px;padding-top:18px;border-top:1px solid rgba(212,175,55,.14)}
+footer .fnames{font-family:'Aref Ruqaa',serif;font-size:1.05rem;color:var(--cream);opacity:.9}
+footer .fdate{font-family:'Amiri',serif;font-size:.78rem;letter-spacing:.2em;color:var(--cream-dark);opacity:.6;margin-top:5px}
+footer .fnote{font-size:.7rem;color:var(--cream-dark);opacity:.4;margin-top:14px;line-height:1.9}
+
+/* ---------- stage bar ---------- */
+.bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:rgba(30,7,9,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:1px solid rgba(212,175,55,.2);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  display:flex;gap:4px;max-width:480px;margin:0 auto;
+}
+.bar button{
+  flex:1;background:none;border:none;padding:6px 2px;border-radius:8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-family:'Cairo',sans-serif;font-size:.66rem;color:var(--cream-dark);opacity:.55;
+  transition:opacity .25s,color .25s;
+}
+.bar button .n{font-family:'Aref Ruqaa',serif;font-size:.86rem;line-height:1}
+.bar button.on{opacity:1;color:var(--gold-light);background:rgba(212,175,55,.08)}
+.bar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="preview-chip">معاينة · الظروف</span>
+    <div class="monogram">S &amp; M</div>
+    <div class="names">شيكا <span class="amp">&amp;</span> م</div>
+    <div class="date">٢٦ · ١٢ · ٢٠٢٦</div>
+    <div class="orn">❁ ─── ❀ ─── ❁</div>
+  </header>
+
+  <!-- ============ 1. اكتب كلمة ============ -->
+  <section class="stage on" id="s1">
+    <h1 class="stitle">سيب كلمة</h1>
+    <p class="lead">قبل الليلة، سيب <b>كلمة واحدة</b> لشيكا وم. مش هتظهر على الصفحة، ومش هتشوفها تاني. هتقفل في ظرف باسمك وتفضل مقفولة لحد يوم الخطوبة.</p>
+    <div class="field">
+      <label for="gname">اسمك</label>
+      <input id="gname" type="text" placeholder="اكتب اسمك" autocomplete="name" maxlength="24">
+    </div>
+    <div class="field">
+      <label for="gword">كلمتك</label>
+      <textarea id="gword" maxlength="60" placeholder="كلمة واحدة، من القلب"></textarea>
+      <div class="count"><span id="cnt">٠</span> من ٦٠ حرف</div>
+    </div>
+    <button class="btn primary" id="sealBtn">اقفل ظرفي</button>
+    <p class="tiny">١٥ ظرف اتقفلوا لحد دلوقتي<br>ومحدش شاف اللي جواهم</p>
+  </section>
+
+  <!-- ============ 2. القفل ============ -->
+  <section class="stage" id="s2">
+    <div class="envelope-wrapper" id="env2">
+      <div class="envelope-card-preview" id="cardWord">كلمتك هنا</div>
+      <div class="envelope-flap"></div>
+      <div class="envelope-pocket"></div>
+      <div class="wax-seal">S&amp;M</div>
+      <div class="env-name" id="envName">ظرف محمود</div>
+    </div>
+    <p class="confirm-line" id="confirmLine">اتقفل الظرف.</p>
+    <p class="confirm-sub" id="confirmSub">كلمتك جوّه، ومحدش هيفتحه غير ليلة ٢٦ ديسمبر.</p>
+    <div class="counter">
+      <span class="num" id="sealedCount">١٥</span>
+      <small>ظرف مقفول لحد دلوقتي</small>
+    </div>
+    <p class="tiny" style="margin:2px 0 16px">فاضل <b id="daysToNight">—</b> يوم على ليلة ٢٦ ديسمبر</p>
+    <button class="btn ghost" id="toNight">شوف ليلة الفتح ›</button>
+  </section>
+
+  <!-- ============ 3. ليلة الفتح ============ -->
+  <section class="stage" id="s3">
+    <h1 class="stitle">ليلة الفتح</h1>
+    <p class="lead">٢٦ ديسمبر، بعد ما القاعة تهدى شوية. كل الظروف بتتفتح مرة واحدة، ومفيش ظرف يفضل مقفول.</p>
+    <div class="counter">
+      <span class="num" id="openedCount">٠</span>
+      <small>ظرف اتفتح الليلة دي</small>
+    </div>
+    <div class="mini" id="miniGrid"></div>
+    <div class="wall" id="wall1"></div>
+    <button class="btn ghost" id="replay">شوفها تاني</button>
+    <p class="poem">أنتِ البدايةُ والختامُ وفرحتي</p>
+    <div class="poem-orn">❁ ─── ❀ ─── ❁</div>
+  </section>
+
+  <!-- ============ 4. بعد الليلة ============ -->
+  <section class="stage" id="s4">
+    <h1 class="stitle">بعد الليلة</h1>
+    <p class="lead">الليلة عدّت، والكلام فضل مكانه. الظرف بيفضل باسم صاحبه، والصور بتنزل تحت الأسماء.</p>
+
+    <div class="sec-h">اللي اتقال</div>
+    <div class="wall" id="wall2"></div>
+
+    <div class="sec-h">صور الليلة</div>
+    <p class="tiny" style="text-align:right;margin:0 0 10px;opacity:.55">اللي عنده صورة من الليلة يبعتها، وهتتحط هنا باسمه.</p>
+    <div class="photos">
+      <div class="ph"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg><span>هتتحط هنا</span></div>
+      <div class="ph"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg><span>هتتحط هنا</span></div>
+      <div class="ph"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg><span>هتتحط هنا</span></div>
+    </div>
+
+    <div class="sec-h">باب السنة</div>
+    <div class="door" id="door">
+      <div class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+      <div class="door-kicker">باب</div>
+      <div class="door-year">٢٠٢٧</div>
+      <p class="door-q">إيه اللي نفسك تقوله لشيكا وم في السنة الجاية؟</p>
+      <textarea id="ansBox" maxlength="200" placeholder="سيب جوابك هنا"></textarea>
+      <button class="btn primary" id="ansBtn">اقفل جوابي</button>
+      <p class="door-when">بيفتح <b>٢٦ ديسمبر ٢٠٢٧</b> · فاضل <b id="daysLeft">—</b> يوم<br>كل سنة نفس اليوم، سؤال جديد.</p>
+    </div>
+
+    <footer>
+      <div class="fnames">شيكا &amp; م</div>
+      <div class="fdate">٢٦ · ١٢ · ٢٠٢٦</div>
+      <div class="fnote">دي معاينة لفكرة الظروف. الدعوة الأصلية شغالة زي ما هي.</div>
+    </footer>
+  </section>
+</div>
+
+<nav class="bar" id="bar">
+  <button data-s="1" class="on"><span class="n">١</span>الكلمة</button>
+  <button data-s="2"><span class="n">٢</span>القفل</button>
+  <button data-s="3"><span class="n">٣</span>الليلة</button>
+  <button data-s="4"><span class="n">٤</span>بعدها</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEMO = [
+    ["محمود","عقبال الفرح الكبير يا شيكا"],
+    ["سارة","أخيراً.. كنت فاكر هتفضل تتكلم لوحدك"],
+    ["كريم","كنت شاهد على أول مرة اتكلمتوا. ربنا يكملها"],
+    ["نورهان","م، خليكي دافية كده على طول"],
+    ["أحمد","قعدة النهاردة دي مش هتتنسى"],
+    ["ياسمين","تستاهلوا بعض والله"],
+    ["هشام","مش عارف أقول إيه. أنا مبسوط وخلاص"],
+    ["مروة","يا رب الضحكة دي تفضل على وشكوا"],
+    ["طارق","شفتكوا النهاردة أسعد اتنين في القاعة"],
+    ["دينا","م، إنتي شبه القمر بجد"],
+    ["مصطفى","أول ما شفتكوا عرفت إن الحكاية خلصت"],
+    ["هبة","عقبال عند ولادكم يا رب"],
+    ["شريف","أنا مش بعيّط، بس النهاردة حصل"],
+    ["أمنية","ربنا يحفظكوا لبعض"],
+    ["بلال","شيكا، خلاص بقى. مبروك يا صاحبي"]
+  ];
+
+  var STATIC = /[?&]static=1/.test(location.search);
+  if(STATIC) document.body.classList.add("static");
+  function T(fn, ms){ return setTimeout(fn, STATIC ? 0 : ms); }
+
+  var mine = null;   // {name, word}
+  var $ = function(id){ return document.getElementById(id); };
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){return AR[+d];}); }
+
+  /* ---------- stage switching ---------- */
+  var current = 1;
+  function go(n, silent){
+    if(n===current && !silent) { return; }
+    current = n;
+    ["s1","s2","s3","s4"].forEach(function(id,i){
+      $(id).classList.toggle("on", i+1===n);
+    });
+    [].forEach.call(document.querySelectorAll(".bar button"),function(b){
+      b.classList.toggle("on", +b.dataset.s===n);
+    });
+    window.scrollTo({top:0,behavior: silent ? "auto" : "smooth"});
+    if(n===2) playSeal();
+    if(n===3) playNight();
+    if(n===4) buildWall2();
+  }
+  [].forEach.call(document.querySelectorAll(".bar button"),function(b){
+    b.addEventListener("click",function(){ go(+b.dataset.s); });
+  });
+
+  /* ---------- stage 1 form ---------- */
+  var nameEl=$("gname"), wordEl=$("gword"), cntEl=$("cnt");
+  wordEl.addEventListener("input",function(){
+    cntEl.textContent = ar(Math.min(wordEl.value.length,60));
+  });
+  $("sealBtn").addEventListener("click",function(){
+    var n = nameEl.value.trim();
+    var w = wordEl.value.trim();
+    if(!n){ nameEl.focus(); nameEl.style.borderColor="#d4af37"; return; }
+    if(!w){ wordEl.focus(); wordEl.style.borderColor="#d4af37"; return; }
+    mine = {name:n, word:w};
+    $("cardWord").textContent = w;
+    $("envName").textContent = "ظرف " + n;
+    $("confirmLine").textContent = "اتقفل يا " + n + ".";
+    $("confirmSub").textContent = "كلمتك جوّه، ومحدش هيفتحه غير ليلة ٢٦ ديسمبر.";
+    $("sealedCount").textContent = ar(DEMO.length + 1);
+    go(2);
+  });
+
+  /* ---------- stage 2: closing animation ---------- */
+  function playSeal(){
+    var env=$("env2");
+    env.classList.add("open");
+    env.classList.remove("sealed");
+    T(function(){ env.classList.remove("open"); }, 420);
+    T(function(){ env.classList.add("sealed"); }, 1150);
+  }
+
+  /* ---------- stage 3: the night ---------- */
+  var wall1=$("wall1"), miniGrid=$("miniGrid");
+  function cardEl(name, word, delay, mineFlag){
+    var d=document.createElement("div");
+    d.className="wcard"+(mineFlag?" mine":"");
+    var nm=document.createElement("div"); nm.className="nm";
+    var dot=document.createElement("span"); dot.className="dot";
+    nm.appendChild(dot);
+    nm.appendChild(document.createTextNode(name));
+    var wd=document.createElement("div"); wd.className="wd"; wd.textContent=word;
+    d.appendChild(nm); d.appendChild(wd);
+    d.style.animationDelay = delay+"ms";
+    d.classList.add("anim");
+    return d;
+  }
+  function fullList(){
+    var l = DEMO.slice();
+    if(mine){ l.unshift([mine.name, mine.word]); }
+    return l;
+  }
+  function buildMini(){
+    miniGrid.innerHTML="";
+    var l = fullList();
+    l.forEach(function(p){
+      var m=document.createElement("div"); m.className="m";
+      var f=document.createElement("div"); f.className="f";
+      var g=document.createElement("div"); g.className="glow";
+      var who=document.createElement("div"); who.className="who"; who.textContent=p[0];
+      m.appendChild(f); m.appendChild(g); m.appendChild(who);
+      miniGrid.appendChild(m);
+    });
+    return miniGrid.children;
+  }
+  var nightTimer=[];
+  function playNight(){
+    nightTimer.forEach(clearTimeout); nightTimer=[];
+    wall1.innerHTML="";
+    var mins = buildMini();
+    var list = fullList();
+    $("openedCount").textContent="٠";
+    for(var i=0;i<mins.length;i++){
+      (function(i){
+        nightTimer.push(T(function(){
+          mins[i].classList.add("open");
+          $("openedCount").textContent = ar(i+1);
+          if(i>=mins.length-1){
+            nightTimer.push(T(function(){
+              var l = fullList();
+              l.forEach(function(p,j){
+                var c = cardEl(p[0],p[1], j*130, !!mine && j===0);
+                wall1.appendChild(c);
+              });
+            }, 420));
+          }
+        }, 520 + i*300));
+      })(i);
+    }
+  }
+  $("replay").addEventListener("click", function(){ playNight(); window.scrollTo({top:0,behavior:"smooth"}); });
+  $("toNight").addEventListener("click", function(){ go(3); });
+
+  /* ---------- stage 4 ---------- */
+  var built2=false;
+  function buildWall2(){
+    if(built2) return;
+    built2=true;
+    var wall2=$("wall2");
+    fullList().forEach(function(p,j){
+      var c=cardEl(p[0],p[1], j*90, !!mine && j===0);
+      wall2.appendChild(c);
+    });
+  }
+
+  /* ---------- year door ---------- */
+  var night = new Date("2026-12-26T19:00:00+02:00");
+  var next = new Date("2027-12-26T00:00:00+02:00");
+  (function(){
+    var el=$("daysToNight"); if(!el) return;
+    el.textContent = ar(Math.max(0, Math.ceil((night - new Date())/86400000)));
+  })();
+  function tick(){
+    var d = Math.max(0, Math.ceil((next - new Date())/86400000));
+    var el=$("daysLeft"); if(el) el.textContent = ar(d);
+  }
+  tick(); setInterval(tick, 60000);
+
+  $("ansBtn").addEventListener("click", function(){
+    var v=$("ansBox").value.trim();
+    if(!v){ $("ansBox").focus(); return; }
+    var who = mine ? mine.name : "";
+    $("door").innerHTML =
+      '<div class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>' +
+      '<div class="door-kicker">باب</div>' +
+      '<div class="door-year">٢٠٢٧</div>' +
+      '<p class="locked-msg">اتقفل' + (who ? " يا " + who : "") + '.</p>' +
+      '<p class="locked-sub">جوابك هيفضل مقفول لحد ٢٦ ديسمبر ٢٠٢٧، وساعتها بيتفتح مع كل الجوابات اللي اتكتبت السنة دي.</p>' +
+      '<p class="door-when">فاضل <b>' + ar(Math.max(0,Math.ceil((next-new Date())/86400000))) + '</b> يوم</p>';
+  });
+
+  /* ---------- deep link (for previews) ---------- */
+  var m = location.search.match(/[?&]s=([1-4])/);
+  if(m){ go(+m[1], true); }
+})();
+</script>
+</body>
+</html>
