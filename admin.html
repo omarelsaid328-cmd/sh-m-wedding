@@ -109,6 +109,13 @@
   .sheet .who{font-weight:900; color:#fff; word-break:break-word; unicode-bidi:plaintext}
   .sheet .warn{font-size:.88rem; color:#ffc2c2; margin-top:8px}
   .sheet .btn.danger{background:linear-gradient(180deg,#e06666,#b32d2d); color:#fff}
+  .pwcard h2{
+    margin:0 0 4px; font-size:1.15rem; font-weight:900; color:var(--gold-light)
+  }
+  .pwcard .hint{font-size:.85rem; color:var(--cream-dark); margin:6px 0 0; text-align:center}
+  .pwcard label{margin-top:14px}
+  .pwcard input[type=password]{margin-bottom:0}
+  .pwcard .btn{margin-top:18px}
   #toast{
     position:fixed; inset-inline:0; bottom:26px; margin:0 auto; width:max-content; max-width:90%;
     background:#1e6b3a; color:#fff; font-weight:800; padding:12px 20px; border-radius:14px;
@@ -146,6 +153,19 @@
     </div>
 
     <div id="list"></div>
+
+    <section class="card pwcard">
+      <h2>غيّر كلمة السر</h2>
+      <label for="pwOld">كلمة السر الحالية</label>
+      <input id="pwOld" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="اكتب كلمة السر الحالية">
+      <label for="pwNew">كلمة السر الجديدة</label>
+      <input id="pwNew" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="كلمة السر الجديدة">
+      <label for="pwNew2">تأكيد كلمة السر الجديدة</label>
+      <input id="pwNew2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="اكتبها تاني">
+      <button id="pwBtn" class="btn">احفظ كلمة السر الجديدة</button>
+      <div id="pwMsg" class="msg"></div>
+      <p class="hint">٤ حروف على الأقل. بعد التغيير، أي حد داخل بكلمة السر القديمة هيخرج.</p>
+    </section>
 
     <div class="foot">
       <button id="refreshBtn" class="btn ghost">تحديث القايمة</button>
@@ -369,6 +389,44 @@
   });
   $('cfNo').addEventListener('click', closeAsk);
   $('overlay').addEventListener('click', function(e){ if(e.target === $('overlay')) closeAsk(); });
+
+  function pwNote(text, bad){
+    var m = $('pwMsg');
+    m.textContent = text || '';
+    m.className = 'msg' + (text ? (bad ? ' err' : ' ok') : '');
+  }
+  $('pwBtn').addEventListener('click', function(){
+    var cur = $('pwOld').value.trim();
+    var nw = $('pwNew').value.trim();
+    var nw2 = $('pwNew2').value.trim();
+    if(!cur){ pwNote('اكتب كلمة السر الحالية الأول.', true); return; }
+    if(nw.length < 4){ pwNote('كلمة السر الجديدة لازم ٤ حروف على الأقل.', true); return; }
+    if(nw !== nw2){ pwNote('كلمة السر الجديدة وتأكيدها مش زي بعض.', true); return; }
+    $('pwBtn').disabled = true;
+    pwNote('بيغيّر...', false);
+    rpc('admin_change_password', { p_token: cur, p_new: nw })
+      .then(function(res){
+        var r = (res && res.length) ? res[0] : res;
+        if(r && r.ok){
+          tok = nw;
+          try{ localStorage.setItem(TOK_KEY, tok); }catch(e){}
+          $('pwOld').value = ''; $('pwNew').value = ''; $('pwNew2').value = '';
+          pwNote('اتغيرت كلمة السر. استخدم الجديدة من دلوقتي.', false);
+          toast('اتغيرت كلمة السر.');
+        } else if(r && r.error === 'unauthorized'){
+          pwNote('كلمة السر الحالية غلط.', true);
+        } else if(r && r.error === 'too_short'){
+          pwNote('كلمة السر الجديدة لازم ٤ حروف على الأقل.', true);
+        } else {
+          pwNote('ماحصلش تغيير. جرّب تاني.', true);
+        }
+      })
+      .catch(function(err){
+        if(err && err.auth){ pwNote('كلمة السر الحالية غلط.', true); }
+        else { pwNote('مش عارف أوصل للسيرفر. جرّب تاني.', true); }
+      })
+      .then(function(){ $('pwBtn').disabled = false; });
+  });
 
   $('refreshBtn').addEventListener('click', function(){
     $('refreshBtn').textContent = 'بيحدّث...';
