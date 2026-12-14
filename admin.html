@@ -72,11 +72,25 @@
   }
   .tab.active{background:rgba(212,175,55,.22); color:var(--gold-light); border-color:var(--gold)}
   .row{
-    display:flex; align-items:center; gap:12px;
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
     background:rgba(255,255,255,.055); border:1px solid rgba(212,175,55,.22);
     border-radius:15px; padding:13px 12px; margin-bottom:10px
   }
-  .row-main{flex:1; min-width:0}
+  .row-main{flex:1 1 120px; min-width:0}
+  .stepper{
+    flex:0 0 auto; display:flex; align-items:center; gap:3px;
+    background:rgba(212,175,55,.12); border:1.5px solid rgba(212,175,55,.4);
+    border-radius:13px; padding:3px
+  }
+  .step{
+    width:34px; height:34px; border-radius:10px; padding:0;
+    font-size:1.35rem; font-weight:900; line-height:1;
+    background:rgba(212,175,55,.25); color:var(--gold-light);
+    display:flex; align-items:center; justify-content:center
+  }
+  .step:active{background:rgba(212,175,55,.45)}
+  .step[disabled]{opacity:.3}
+  .cnt{min-width:22px; text-align:center; font-weight:900; font-size:1.05rem; color:var(--gold-light)}
   .name{font-size:1.12rem; font-weight:800; color:var(--cream); word-break:break-word; unicode-bidi:plaintext}
   .meta{font-size:.82rem; color:var(--cream-dark); margin-top:3px}
   .pill{display:inline-block; padding:1px 8px; border-radius:9px; font-size:.76rem; font-weight:700; margin-inline-end:5px}
@@ -250,8 +264,16 @@
         meta += '<span>' + esc(fmt(r.created_at)) + '</span>';
         var row = document.createElement('div');
         row.className = 'row';
+        var stepper = yes
+          ? '<div class="stepper">' +
+              '<button class="step" data-id="' + esc(r.id) + '" data-delta="-1" aria-label="أقل"' + (comp <= 0 ? ' disabled' : '') + '>&#8722;</button>' +
+              '<span class="cnt">' + arNum(1 + comp) + '</span>' +
+              '<button class="step" data-id="' + esc(r.id) + '" data-delta="1" aria-label="أكتر"' + (comp >= 20 ? ' disabled' : '') + '>+</button>' +
+            '</div>'
+          : '';
         row.innerHTML =
           '<div class="row-main"><div class="name">' + esc(r.name) + '</div><div class="meta">' + meta + '</div></div>' +
+          stepper +
           '<button class="del" data-kind="rsvp" data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '">شيل</button>';
         box.appendChild(row);
       });
@@ -287,6 +309,49 @@
       .catch(function(err){
         if(err && err.auth){ showLogin('كلمة السر غلط، جرّب تاني.'); }
         else { toast('مش عارف أحمّل القايمة. اتأكد من النت.', true); }
+      });
+  }
+
+  var saveTimers = {};
+  function findRsvp(id){
+    for(var i = 0; i < rsvps.length; i++){
+      if(String(rsvps[i].id) === String(id)) return rsvps[i];
+    }
+    return null;
+  }
+  function bump(id, delta){
+    var r = findRsvp(id);
+    if(!r) return;
+    var cur = parseInt(r.companions,10) || 0;
+    var next = cur + delta;
+    if(next < 0) next = 0;
+    if(next > 20) next = 20;
+    if(next === cur) return;
+    if(r.saved === undefined) r.saved = cur;
+    r.companions = next;
+    render();
+    clearTimeout(saveTimers[id]);
+    saveTimers[id] = setTimeout(function(){ commitComp(id); }, 550);
+  }
+  function commitComp(id){
+    var r = findRsvp(id);
+    if(!r) return;
+    var want = parseInt(r.companions,10) || 0;
+    rpc('admin_set_companions', { p_token: tok, p_id: Number(id), p_companions: want })
+      .then(function(n){
+        if(n === 0){ toast('الاسم ده مش موجود. حدّث القايمة.', true); }
+        else { r.saved = want; toast('العدد بقى ' + arNum(1 + want) + '.'); }
+      })
+      .catch(function(err){
+        if(err && err.auth){
+          tok = '';
+          try{ localStorage.removeItem(TOK_KEY); }catch(e){}
+          showLogin('كلمة السر بقت غلط. ادخل تاني.');
+          return;
+        }
+        r.companions = (r.saved === undefined ? 0 : r.saved);
+        render();
+        toast('التغيير ماحصلش. جرّب تاني.', true);
       });
   }
 
@@ -341,6 +406,12 @@
   });
 
   $('list').addEventListener('click', function(e){
+    var s = e.target.closest('.step');
+    if(s){
+      if(s.disabled) return;
+      bump(s.getAttribute('data-id'), Number(s.getAttribute('data-delta')));
+      return;
+    }
     var b = e.target.closest('.del');
     if(!b) return;
     askDelete(b.getAttribute('data-kind'), b.getAttribute('data-id'), b.getAttribute('data-name'));
