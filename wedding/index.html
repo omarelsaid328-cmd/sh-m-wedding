@@ -242,7 +242,7 @@ body.is-open .open-state{display:block}
     <div class="field">
       <label for="tx">اللي في دماغك</label>
       <textarea id="tx" maxlength="220" placeholder="اكتب هنا…"></textarea>
-      <div class="counter" id="counter">٠ / ٢٢٠</div>
+      <div class="counter" id="counter">٠ من ٢٢٠</div>
     </div>
     <div class="err" id="err"></div>
     <div class="row">
@@ -279,10 +279,10 @@ body.is-open .open-state{display:block}
   var store = {
     loadAll: function(){
       if(BACKEND === "supabase"){
-        var notesP = fetchJSON(SB+"/rest/v1/wedding_notes_open?select=id,name,created_at,body&order=created_at.asc&limit=1000");
-        var setP   = fetchJSON(SB+"/rest/v1/wedding_settings?select=reveal_at&id=eq.1");
+        var notesP = fetchJSON(SB+"/rest/v1/rpc/wedding_notes_public",{method:"POST",headers:HJ,body:"{}"});
+        var setP   = fetchJSON(SB+"/rest/v1/rpc/wedding_reveal_at",{method:"POST",headers:HJ,body:"{}"});
         return Promise.all([notesP,setP]).then(function(res){
-          return {notes:res[0]||[], revealAt:(res[1]&&res[1][0]&&res[1][0].reveal_at)||null};
+          return {notes:res[0]||[], revealAt:res[1]||null};
         });
       }
       var extra = [];
@@ -297,9 +297,9 @@ body.is-open .open-state{display:block}
           body:JSON.stringify({name:name,body:body})
         }).then(function(r){
           if(!r.ok) throw new Error("http "+r.status);
-          return fetchJSON(SB+"/rest/v1/wedding_notes_open?select=id,name,created_at&order=created_at.desc&limit=1");
+          return fetchJSON(SB+"/rest/v1/rpc/wedding_notes_public",{method:"POST",headers:HJ,body:"{}"});
         }).then(function(rows){
-          var row = rows && rows[0];
+          var row = (rows||[]).slice(-1)[0];
           return {id:(row&&row.id)||("x"+Date.now()), name:name, body:body};
         });
       }
@@ -314,7 +314,7 @@ body.is-open .open-state{display:block}
 
   var qs       = new URLSearchParams(location.search);
   var IS_COUPLE= qs.get("view")==="couple";
-  var FORCE    = qs.get("show")==="open";      // preview only: force the moment
+  var OPEN_PREVIEW = false;   /* demo-open.html is generated with this true; never set it here */
   var MINE_KEY = "wedding_house_mine_v1";
 
   var state = { notes:[], revealAt:null, revealed:false, n:0, myId:null };
@@ -515,7 +515,7 @@ body.is-open .open-state{display:block}
       state.notes = d.notes||[];
       state.n = state.notes.length;
       state.revealAt = d.revealAt ? new Date(d.revealAt) : null;
-      state.revealed = FORCE || (state.revealAt ? Date.now() >= state.revealAt.getTime() : false);
+      state.revealed = OPEN_PREVIEW || (state.revealAt ? Date.now() >= state.revealAt.getTime() : false);
       try{ state.myId = localStorage.getItem(MINE_KEY); }catch(e){ state.myId = null; }
       setOpenState(state.revealed);
       render();
@@ -544,7 +544,7 @@ body.is-open .open-state{display:block}
   }
   nm.addEventListener("input", validate);
   tx.addEventListener("input", function(){
-    counter.textContent = ar(tx.value.length)+" / ٢٢٠";
+    counter.textContent = ar(tx.value.length)+" من ٢٢٠";
     validate();
   });
   $("addBtn").addEventListener("click", openSheet);
@@ -561,7 +561,7 @@ body.is-open .open-state{display:block}
       state.notes = state.notes.concat([{id:row.id,name:name,created_at:row.created_at,body:body}]);
       state.n = state.notes.length;
       closeSheet();
-      nm.value=""; tx.value=""; counter.textContent="٠ / ٢٢٠"; validate();
+      nm.value=""; tx.value=""; counter.textContent="٠ من ٢٢٠"; validate();
       render();
       var lit = document.querySelectorAll("#house .win.on");
       var newest = lit[lit.length-1];
