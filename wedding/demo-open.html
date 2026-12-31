@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>البيت — اللحظة</title>
+<style>html,body{background:#0E0D0B;margin:0;min-height:100vh}</style>
+</head>
+<body>
+<script>
+/* shows the opening moment. not linked from the main page.
+   loads the real page and flips its preview flag at runtime, so this
+   file never drifts from index.html. */
+fetch('index.html', {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
+  document.open();
+  document.write(t.replace('var OPEN_PREVIEW = false;', 'var OPEN_PREVIEW = true;'));
+  document.close();
+}).catch(function(){
+  document.body.innerHTML = '<p style="color:#EFE7D8;font-family:sans-serif;padding:40px;text-align:center">تعذر تحميل الصفحة</p>';
+});
+</script>
+</body>
+</html>
